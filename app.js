@@ -4,6 +4,7 @@ import {
   COUNTRY_BY_ID,
   getFlagUrl
 } from "./data/countries.js";
+import { createQuizController } from "./quiz.js";
 
 const WORLD_ATLAS_URLS = [
   "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json",
@@ -12,22 +13,29 @@ const WORLD_ATLAS_URLS = [
 
 // État de l'application
 const state = {
+  appMode: "explore", // "explore" | "quiz"
   continent: "Tous",
   query: "",
-  selectedCountry: null
+  selectedCountry: null,
+  quizClickHandler: null
 };
 
 // Références DOM
 const svg = d3.select("#world-map");
+const workspaceEl = document.querySelector(".workspace");
 const mapStage = document.querySelector(".map-stage");
 const mapLoading = document.getElementById("map-loading");
+const searchBoxEl = document.getElementById("search-box");
 const searchInput = document.getElementById("search-input");
+const continentBarEl = document.getElementById("continent-bar");
 const continentFiltersEl = document.getElementById("continent-filters");
 const countryCounterEl = document.getElementById("country-counter");
 const sidebarCountEl = document.getElementById("sidebar-count");
 const countryListEl = document.getElementById("country-list");
 const sidebarEl = document.getElementById("country-sidebar");
 const toggleSidebarBtn = document.getElementById("toggle-sidebar-btn");
+const modeExploreBtn = document.getElementById("mode-explore-btn");
+const modeQuizBtn = document.getElementById("mode-quiz-btn");
 
 // Info-bulle & fiche pays
 const tooltipEl = document.getElementById("map-tooltip");
@@ -147,9 +155,9 @@ function renderList() {
   countryListEl.appendChild(fragment);
 }
 
-// Affichage de l'info-bulle au survol
+// Affichage de l'info-bulle au survol (désactivée en mode Quiz pour ne pas révéler les réponses)
 function showTooltip(event, country) {
-  if (!country) return;
+  if (!country || state.appMode === "quiz") return;
   tooltipFlagEl.src = getFlagUrl(country.iso2);
   tooltipFlagEl.alt = `Drapeau ${country.name}`;
   tooltipCapitalEl.textContent = `Capitale : ${country.capital}`;
@@ -364,7 +372,10 @@ async function initMap() {
       .on("click", (event, d) => {
         event.stopPropagation();
         const country = COUNTRY_BY_ID.get(String(d.id));
-        if (country) {
+        if (!country) return;
+        if (state.appMode === "quiz") {
+          if (state.quizClickHandler) state.quizClickHandler(country);
+        } else {
           selectCountry(country, { zoomTo: false });
         }
       });
@@ -384,7 +395,11 @@ async function initMap() {
       .on("mouseleave", () => hideTooltip())
       .on("click", (event, c) => {
         event.stopPropagation();
-        selectCountry(c, { zoomTo: false });
+        if (state.appMode === "quiz") {
+          if (state.quizClickHandler) state.quizClickHandler(c);
+        } else {
+          selectCountry(c, { zoomTo: false });
+        }
       });
 
     // Repère sur le pays sélectionné
@@ -409,7 +424,9 @@ async function initMap() {
 
     // Clic sur l'océan pour fermer la fiche
     svg.on("click", () => {
-      selectCountry(null);
+      if (state.appMode === "explore") {
+        selectCountry(null);
+      }
     });
 
     // Boutons de zoom
@@ -437,6 +454,123 @@ async function initMap() {
     console.error(error);
   }
 }
+
+// API de la carte exposée au module Quiz
+const mapApi = {
+  setQuizClickHandler(fn) {
+    state.quizClickHandler = fn;
+  },
+  clearQuizHighlights() {
+    if (countryPaths) {
+      countryPaths
+        .classed("quiz-target", false)
+        .classed("quiz-correct", false)
+        .classed("quiz-wrong", false);
+    }
+    if (microMarkers) {
+      microMarkers
+        .classed("quiz-target", false)
+        .classed("quiz-correct", false)
+        .classed("quiz-wrong", false);
+    }
+    if (selectedPin) {
+      selectedPin.style("display", "none");
+    }
+  },
+  highlightQuizTarget(country) {
+    this.clearQuizHighlights();
+    if (!country) return;
+    if (countryPaths) {
+      countryPaths.classed("quiz-target", (d) => {
+        const c = COUNTRY_BY_ID.get(String(d.id));
+        return Boolean(c && c.id === country.id);
+      });
+    }
+    if (microMarkers) {
+      microMarkers.classed("quiz-target", (c) => c.id === country.id);
+    }
+    if (selectedPin && projection) {
+      const coords = projection([country.lon, country.lat]);
+      if (coords) {
+        selectedPin
+          .attr("cx", coords[0])
+          .attr("cy", coords[1])
+          .style("display", "block");
+      }
+    }
+  },
+  markQuizAnswer(correctCountry, wrongCountry = null) {
+    this.clearQuizHighlights();
+    if (countryPaths) {
+      countryPaths
+        .classed("quiz-correct", (d) => {
+          const c = COUNTRY_BY_ID.get(String(d.id));
+          return Boolean(c && correctCountry && c.id === correctCountry.id);
+        })
+        .classed("quiz-wrong", (d) => {
+          const c = COUNTRY_BY_ID.get(String(d.id));
+          return Boolean(c && wrongCountry && c.id === wrongCountry.id);
+        });
+    }
+    if (microMarkers) {
+      microMarkers
+        .classed("quiz-correct", (c) => Boolean(correctCountry && c.id === correctCountry.id))
+        .classed("quiz-wrong", (c) => Boolean(wrongCountry && c.id === wrongCountry.id));
+    }
+    if (selectedPin && projection && correctCountry) {
+      const coords = projection([correctCountry.lon, correctCountry.lat]);
+      if (coords) {
+        selectedPin
+          .attr("cx", coords[0])
+          .attr("cy", coords[1])
+          .style("display", "block");
+      }
+    }
+  },
+  zoomToCountry(country) {
+    if (projection && zoomBehavior && country) {
+      zoomToCountry(country);
+    }
+  },
+  resetZoom() {
+    if (zoomBehavior) {
+      svg.transition().duration(450).call(zoomBehavior.transform, d3.zoomIdentity);
+    }
+  }
+};
+
+const quizController = createQuizController(mapApi);
+
+function setAppMode(mode) {
+  state.appMode = mode;
+  const isQuiz = mode === "quiz";
+
+  modeExploreBtn.classList.toggle("active", !isQuiz);
+  modeExploreBtn.setAttribute("aria-selected", String(!isQuiz));
+  modeQuizBtn.classList.toggle("active", isQuiz);
+  modeQuizBtn.setAttribute("aria-selected", String(isQuiz));
+
+  searchBoxEl.hidden = isQuiz;
+  continentBarEl.hidden = isQuiz;
+  sidebarEl.hidden = isQuiz;
+  toggleSidebarBtn.style.display = isQuiz ? "none" : "";
+  workspaceEl.classList.toggle("quiz-active", isQuiz);
+
+  hideTooltip();
+
+  if (isQuiz) {
+    selectCountry(null);
+    if (countryPaths) countryPaths.classed("dimmed", false);
+    if (microMarkers) microMarkers.classed("dimmed", false);
+    quizController.open();
+  } else {
+    quizController.close();
+    updateMapHighlights();
+  }
+}
+
+modeExploreBtn.addEventListener("click", () => setAppMode("explore"));
+modeQuizBtn.addEventListener("click", () => setAppMode("quiz"));
 
 // Événements UI
 searchInput.addEventListener("input", (event) => {

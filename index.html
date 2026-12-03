@@ -23,7 +23,16 @@
       </div>
 
       <div class="topbar-controls">
-        <div class="search-box">
+        <div class="mode-switch" role="tablist" aria-label="Mode de l'application">
+          <button id="mode-explore-btn" class="mode-btn active" type="button" role="tab" aria-selected="true">
+            Explorer
+          </button>
+          <button id="mode-quiz-btn" class="mode-btn" type="button" role="tab" aria-selected="false">
+            Quiz
+          </button>
+        </div>
+
+        <div id="search-box" class="search-box">
           <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <circle cx="11" cy="11" r="8"></circle>
             <path d="m21 21-4.35-4.35"></path>
@@ -43,7 +52,7 @@
     </header>
 
     <!-- Filtres par continent -->
-    <nav class="continent-bar" aria-label="Filtrer par continent">
+    <nav id="continent-bar" class="continent-bar" aria-label="Filtrer par continent">
       <div id="continent-filters" class="continent-pills"></div>
       <div class="country-counter" id="country-counter"></div>
     </nav>
@@ -114,6 +123,136 @@
           <span id="sidebar-count" class="sidebar-count"></span>
         </div>
         <div id="country-list" class="country-list"></div>
+      </aside>
+
+      <!-- Panneau latéral : Mode Quiz -->
+      <aside id="quiz-panel" class="sidebar quiz-panel" hidden aria-label="Mode Quiz">
+        <!-- Vue Configuration -->
+        <div id="quiz-setup" class="quiz-view">
+          <div class="sidebar-header">
+            <h2>Configurer un quiz</h2>
+            <span id="quiz-best-score" class="sidebar-count" hidden></span>
+          </div>
+          <div class="quiz-scroll">
+            <div class="quiz-group">
+              <label class="quiz-label">Type de quiz</label>
+              <div id="quiz-mode-options" class="quiz-mode-grid"></div>
+            </div>
+
+            <div class="quiz-group">
+              <label class="quiz-label">Difficulté</label>
+              <div id="quiz-difficulty-options" class="quiz-pills"></div>
+            </div>
+
+            <div class="quiz-group">
+              <label class="quiz-label" for="quiz-continent-select">Région</label>
+              <select id="quiz-continent-select" class="quiz-select"></select>
+            </div>
+
+            <div class="quiz-group">
+              <label class="quiz-label">Nombre de questions</label>
+              <div id="quiz-count-options" class="quiz-pills"></div>
+            </div>
+
+            <div id="quiz-input-mode-group" class="quiz-group">
+              <label class="quiz-label">Format de réponse</label>
+              <div id="quiz-input-mode-options" class="quiz-pills"></div>
+            </div>
+
+            <p id="quiz-pool-info" class="quiz-pool-info"></p>
+            <button id="quiz-start-btn" class="quiz-primary-btn" type="button">
+              Commencer le quiz
+            </button>
+          </div>
+        </div>
+
+        <!-- Vue Partie en cours -->
+        <div id="quiz-play" class="quiz-view" hidden>
+          <div class="quiz-play-header">
+            <div class="quiz-stats-row">
+              <span id="quiz-progress-text" class="quiz-progress-text">Question 1 / 10</span>
+              <button id="quiz-quit-btn" class="quiz-link-btn" type="button">Quitter</button>
+            </div>
+            <div class="quiz-progress-bar">
+              <div id="quiz-progress-fill" class="quiz-progress-fill"></div>
+            </div>
+            <div class="quiz-meta-row">
+              <span id="quiz-score-text">Score : 0</span>
+              <span id="quiz-streak-text">Série : 0</span>
+            </div>
+          </div>
+
+          <div class="quiz-scroll quiz-play-body">
+            <span id="quiz-question-tag" class="quiz-tag"></span>
+            <h3 id="quiz-question-prompt" class="quiz-prompt"></h3>
+            <div id="quiz-question-visual" class="quiz-visual" hidden></div>
+            <p id="quiz-question-hint" class="quiz-hint" hidden></p>
+
+            <div id="quiz-locate-prompt" class="quiz-locate-box" hidden>
+              Cliquez directement sur le pays correspondant sur la carte (vous pouvez zoomer).
+            </div>
+
+            <div id="quiz-choices" class="quiz-choices" hidden></div>
+
+            <form id="quiz-typing-form" class="quiz-typing-form" hidden>
+              <input
+                id="quiz-typing-input"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Votre réponse..."
+              />
+              <button class="quiz-primary-btn" type="submit">Valider</button>
+            </form>
+
+            <div id="quiz-feedback" class="quiz-feedback" hidden aria-live="polite"></div>
+
+            <button id="quiz-next-btn" class="quiz-primary-btn" type="button" hidden>
+              Question suivante →
+            </button>
+          </div>
+        </div>
+
+        <!-- Vue Résultats -->
+        <div id="quiz-summary" class="quiz-view" hidden>
+          <div class="sidebar-header">
+            <h2>Résultats du quiz</h2>
+            <span id="quiz-summary-record" class="record-badge" hidden>Nouveau record !</span>
+          </div>
+          <div class="quiz-scroll">
+            <div class="summary-stats">
+              <div class="stat-box">
+                <span class="stat-label">Score</span>
+                <strong id="quiz-summary-score">0 / 10</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Réussite</span>
+                <strong id="quiz-summary-pct">0%</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Meilleure série</span>
+                <strong id="quiz-summary-streak">0</strong>
+              </div>
+            </div>
+
+            <div class="summary-actions">
+              <button id="quiz-retry-mistakes-btn" class="quiz-secondary-btn" type="button" hidden>
+                Réviser mes erreurs
+              </button>
+              <button id="quiz-replay-btn" class="quiz-primary-btn" type="button">
+                Rejouer
+              </button>
+              <button id="quiz-back-setup-btn" class="quiz-ghost-btn" type="button">
+                Changer les réglages
+              </button>
+            </div>
+
+            <div id="quiz-mistakes-wrap" class="mistakes-wrap" hidden>
+              <h3>Pays à réviser</h3>
+              <div id="quiz-mistakes-list" class="mistakes-list"></div>
+            </div>
+          </div>
+        </div>
       </aside>
     </main>
   </div>

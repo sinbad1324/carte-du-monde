@@ -9,6 +9,10 @@ Site web interactif présentant une **carte du monde complète** avec tous les p
 - **Recherche instantanée** par nom de pays ou par capitale (sans tenir compte des accents).
 - **Filtrage par continent** (Afrique, Amérique du Nord, Amérique du Sud, Asie, Europe, Océanie).
 - **Répertoire complet** de plus de 200 pays et territoires avec drapeau, capitale et nom du pays — cliquer sur un pays centre automatiquement la carte dessus.
+- **Mode Quiz interactif** pour apprendre en s'amusant :
+  - **5 types de quiz** : Drapeaux, Capitales, Position sur la carte (cliquer directement sur le pays), Pays sur la carte (deviner le pays en surbrillance) et Mixte.
+  - **3 niveaux de difficulté** : Facile (pays les plus connus + indices), Moyen, Difficile (tous les 202 pays + 6 choix).
+  - **Réglages personnalisés** : choix du continent, nombre de questions (10, 20, 30), format QCM ou saisie libre, suivi des meilleurs scores et révision des erreurs en fin de partie.
 
 ## Utilisation locale
 

@@ -235,6 +235,32 @@ for (const country of COUNTRIES) {
   COUNTRY_BY_ID.set(String(Number(country.id)), country);
 }
 
+// Pays les plus connus (niveau Facile) et intermédiaires (niveau Moyen)
+const EASY_ISO2 = new Set([
+  "fr", "de", "es", "it", "gb", "pt", "be", "ch", "nl", "se", "no", "pl", "gr", "ru", "ua", "ie", "at", "dk", "fi",
+  "us", "ca", "mx", "cu",
+  "br", "ar", "cl", "co", "pe", "ve",
+  "cn", "jp", "kr", "in", "th", "vn", "id", "tr", "sa", "ae", "il", "ir", "pk", "ph",
+  "eg", "ma", "dz", "tn", "za", "ng", "ke", "sn", "ci", "cm", "et", "mg",
+  "au", "nz"
+]);
+
+const MEDIUM_ISO2 = new Set([
+  ...EASY_ISO2,
+  "cz", "hu", "ro", "bg", "hr", "rs", "sk", "si", "is", "lu", "by", "lt", "lv", "ee", "al", "ba", "cy", "mt", "md", "me", "mk",
+  "gt", "cr", "pa", "do", "ht", "jm", "hn", "ni", "sv", "bs", "pr", "gl",
+  "ec", "bo", "py", "uy", "gy", "sr",
+  "my", "sg", "tw", "kz", "uz", "af", "iq", "sy", "jo", "lb", "qa", "kw", "om", "ye", "bd", "lk", "np", "mm", "kh", "la", "mn", "kp", "ge", "am", "az",
+  "ly", "sd", "gh", "tz", "ug", "ao", "mz", "zm", "zw", "na", "bw", "ml", "ne", "td", "bf", "gn", "bj", "tg", "ga", "cg", "cd", "rw", "so", "mu", "cv",
+  "fj", "pg", "nc"
+]);
+
+export function getCountryDifficulty(country) {
+  if (EASY_ISO2.has(country.iso2)) return 1;
+  if (MEDIUM_ISO2.has(country.iso2)) return 2;
+  return 3;
+}
+
 // URL du drapeau SVG haute qualité (flagcdn.com) + fallback emoji
 export function getFlagUrl(iso2) {
   return `https://flagcdn.com/${iso2.toLowerCase()}.svg`;
