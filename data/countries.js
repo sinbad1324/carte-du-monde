@@ -261,9 +261,13 @@ export function getCountryDifficulty(country) {
   return 3;
 }
 
-// URL du drapeau SVG haute qualité (flagcdn.com) + fallback emoji
+// URL du drapeau SVG haute qualité (flagcdn.com) + PNG compact pour l'affichage direct sur la carte
 export function getFlagUrl(iso2) {
   return `https://flagcdn.com/${iso2.toLowerCase()}.svg`;
+}
+
+export function getMapFlagUrl(iso2) {
+  return `https://flagcdn.com/w80/${iso2.toLowerCase()}.png`;
 }
 
 export function getFlagEmoji(iso2) {

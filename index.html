@@ -71,6 +71,12 @@
 
         <!-- Contrôles de zoom -->
         <div class="map-controls" aria-label="Contrôles de la carte">
+          <button id="toggle-labels" class="control-toggle active" type="button" title="Afficher/Masquer les drapeaux et noms sur la carte" aria-pressed="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+              <line x1="4" y1="22" x2="4" y2="15"></line>
+            </svg>
+          </button>
           <button id="zoom-in" type="button" title="Zoomer" aria-label="Zoomer">+</button>
           <button id="zoom-out" type="button" title="Dézoomer" aria-label="Dézoomer">−</button>
           <button id="zoom-reset" type="button" title="Réinitialiser la vue" aria-label="Réinitialiser la vue">

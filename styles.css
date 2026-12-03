@@ -1,10 +1,10 @@
 :root {
   --bg-page: #f5f3ee;
   --bg-surface: #ffffff;
-  --bg-ocean: #dce8f2;
-  --bg-ocean-deep: #cde0ee;
+  --bg-ocean: #c8ebfc;
+  --bg-ocean-deep: #a9dcf7;
   --land-fill: #f6f4ee;
-  --land-stroke: #a8b7c4;
+  --land-stroke: rgba(15, 23, 42, 0.38);
   --land-hover: #dbeafe;
   --land-active: #1d4ed8;
   --land-dimmed: #e5e7eb;
@@ -322,47 +322,105 @@ body {
 }
 
 .country-path {
-  fill: var(--land-fill);
+  fill: var(--country-fill, var(--land-fill));
   stroke: var(--land-stroke);
-  stroke-width: 0.55;
+  stroke-width: 0.65;
   vector-effect: non-scaling-stroke;
   cursor: pointer;
-  transition: fill 0.14s ease, opacity 0.18s ease;
+  transition: filter 0.14s ease, fill 0.14s ease, opacity 0.18s ease, stroke-width 0.14s ease;
 }
 
 .country-path:hover {
-  fill: var(--land-hover);
-  stroke: var(--accent);
-  stroke-width: 1;
+  filter: brightness(1.09) saturate(1.12);
+  stroke: #0f172a;
+  stroke-width: 1.35;
 }
 
 .country-path.selected {
-  fill: var(--land-active);
-  stroke: #ffffff;
-  stroke-width: 1.2;
+  filter: brightness(1.06) saturate(1.15);
+  stroke: #0f172a;
+  stroke-width: 2;
 }
 
 .country-path.dimmed {
   fill: var(--land-dimmed);
-  opacity: 0.42;
+  opacity: 0.38;
 }
 
+/* En mode Quiz : fond neutre pour faire ressortir la cible (orange), juste (vert) et faux (rouge) */
+.quiz-mode-map .country-path {
+  fill: #f6f4ee;
+  stroke: #94a3b8;
+}
+
+.quiz-mode-map .country-path:hover {
+  fill: #dbeafe;
+  filter: none;
+  stroke: var(--accent);
+  stroke-width: 1.1;
+}
+
+.quiz-mode-map .country-path.quiz-target,
 .country-path.quiz-target {
   fill: #f59e0b;
   stroke: #ffffff;
-  stroke-width: 1.4;
+  stroke-width: 1.5;
 }
 
+.quiz-mode-map .country-path.quiz-correct,
 .country-path.quiz-correct {
   fill: #16a34a;
   stroke: #ffffff;
-  stroke-width: 1.4;
+  stroke-width: 1.5;
 }
 
+.quiz-mode-map .country-path.quiz-wrong,
 .country-path.quiz-wrong {
   fill: #dc2626;
   stroke: #ffffff;
-  stroke-width: 1.4;
+  stroke-width: 1.5;
+}
+
+/* Étiquettes directement sur la carte (drapeau + nom du pays + capitale) */
+.country-label {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.map-flag-frame {
+  fill: #ffffff;
+  stroke: rgba(15, 23, 42, 0.55);
+  stroke-width: 0.65;
+}
+
+.map-label-name {
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 6.3px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  fill: #0f172a;
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.92);
+  stroke-width: 2.3px;
+  stroke-linejoin: round;
+  user-select: none;
+}
+
+.map-label-capital {
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 5.2px;
+  font-weight: 600;
+  fill: #1e293b;
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.92);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  user-select: none;
+}
+
+.country-label:hover .map-flag-frame {
+  stroke: var(--accent);
+  stroke-width: 1.2;
 }
 
 .micro-marker {
@@ -433,6 +491,12 @@ body {
 .map-controls button:hover {
   background: #ffffff;
   transform: translateY(-1px);
+}
+
+.map-controls button.control-toggle.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
 }
 
 .map-legend {
