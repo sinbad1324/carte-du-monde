@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atlas du Monde — Pays, Drapeaux et Capitales</title>
+  <meta name="description" content="Carte interactive du monde avec tous les pays, leur drapeau, leur capitale et leur nom en français." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- En-tête -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <h1>Atlas du Monde</h1>
+          <p class="subtitle">Tous les pays, leur drapeau et leur capitale</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.35-4.35"></path>
+          </svg>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Rechercher un pays ou une capitale..."
+            autocomplete="off"
+            aria-label="Rechercher un pays ou une capitale"
+          />
+        </div>
+        <button id="toggle-sidebar-btn" class="btn-secondary mobile-only" type="button" aria-expanded="false">
+          Liste des pays
+        </button>
+      </div>
+    </header>
+
+    <!-- Filtres par continent -->
+    <nav class="continent-bar" aria-label="Filtrer par continent">
+      <div id="continent-filters" class="continent-pills"></div>
+      <div class="country-counter" id="country-counter"></div>
+    </nav>
+
+    <!-- Contenu principal : Carte + Répertoire -->
+    <main class="workspace">
+      <!-- Zone Carte -->
+      <section class="map-stage" aria-label="Carte interactive du monde">
+        <div id="map-container" class="map-container">
+          <div id="map-loading" class="map-loading">
+            <div class="spinner" aria-hidden="true"></div>
+            <span>Chargement de la carte du monde…</span>
+          </div>
+          <svg id="world-map" role="img" aria-label="Carte interactive des pays du monde"></svg>
+        </div>
+
+        <!-- Contrôles de zoom -->
+        <div class="map-controls" aria-label="Contrôles de la carte">
+          <button id="zoom-in" type="button" title="Zoomer" aria-label="Zoomer">+</button>
+          <button id="zoom-out" type="button" title="Dézoomer" aria-label="Dézoomer">−</button>
+          <button id="zoom-reset" type="button" title="Réinitialiser la vue" aria-label="Réinitialiser la vue">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Légende micro-États -->
+        <div class="map-legend">
+          <span class="legend-dot"></span>
+          <span>Micro-États &amp; îles cliquables</span>
+        </div>
+
+        <!-- Info-bulle au survol -->
+        <div id="map-tooltip" class="map-tooltip" hidden>
+          <img id="tooltip-flag" class="tooltip-flag" alt="" />
+          <div class="tooltip-text">
+            <div id="tooltip-capital" class="tooltip-capital"></div>
+            <div id="tooltip-name" class="tooltip-name"></div>
+          </div>
+        </div>
+
+        <!-- Carte détaillée du pays sélectionné -->
+        <aside id="country-card" class="country-card" hidden aria-live="polite">
+          <button id="close-card" class="card-close" type="button" aria-label="Fermer la fiche">×</button>
+          <div class="card-flag-wrap">
+            <img id="card-flag" class="card-flag" alt="" />
+            <span id="card-continent" class="card-badge"></span>
+          </div>
+          <div class="card-body">
+            <div class="card-row">
+              <span class="card-label">Capitale</span>
+              <p id="card-capital" class="card-capital"></p>
+            </div>
+            <div class="card-row">
+              <span class="card-label">Pays</span>
+              <h2 id="card-name" class="card-name"></h2>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Panneau latéral : Tous les pays -->
+      <aside id="country-sidebar" class="sidebar" aria-label="Liste complète des pays">
+        <div class="sidebar-header">
+          <h2>Tous les pays</h2>
+          <span id="sidebar-count" class="sidebar-count"></span>
+        </div>
+        <div id="country-list" class="country-list"></div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Librairies D3-geo et TopoJSON -->
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
